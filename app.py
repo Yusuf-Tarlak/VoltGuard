@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+import webbrowser
 from ctypes import wintypes
 import tkinter as tk
 import urllib.parse
@@ -20,6 +21,8 @@ from tkinter import ttk
 from xml.etree import ElementTree
 
 
+APP_VERSION = "1.0"
+GITHUB_URL = "https://github.com/Yusuf-Tarlak"
 POLL_MS = 2000
 WMI_POLL_MS = 30000
 CHART_POINTS = 240
@@ -222,6 +225,8 @@ TEXTS = {
     "theme_light": ("Açık", "Light", "Hell", "Clair", "Claro", "Светлая"),
     "theme_dark": ("Koyu", "Dark", "Dunkel", "Sombre", "Oscuro", "Тёмная"),
     "setting_notifications": ("Bildirimler", "Notifications", "Benachrichtigungen", "Notifications", "Notificaciones", "Уведомления"),
+    "about_title": ("Hakkında", "About", "Über", "À propos", "Acerca de", "О программе"),
+    "about_dev": ("Geliştirici", "Developer", "Entwickler", "Développeur", "Desarrollador", "Разработчик"),
     "setting_limit": ("Şarj limiti uyarısı", "Charge limit alert", "Ladelimit-Hinweis", "Alerte limite de charge", "Alerta de límite de carga", "Оповещение о лимите заряда"),
     "setting_limit_hint": (
         "Pil bu yüzdeye gelince fişi çekmen hatırlatılır; fiş takılı kaldıkça 5 dakikada bir tekrarlanır",
@@ -1537,6 +1542,7 @@ class BatteryApp(tk.Tk):
         style.configure("Card.TLabel", background=theme("card_bg"), foreground=theme("body_fg"), font=("Segoe UI", 10))
         style.configure("Card.TCheckbutton", background=theme("card_bg"), foreground=theme("body_fg"), font=("Segoe UI", 10))
         style.map("Card.TCheckbutton", background=[("active", theme("card_bg"))])
+        style.configure("Link.TLabel", background=theme("card_bg"), foreground=theme("chart_pos"), font=("Segoe UI", 10, "underline"))
 
     def _build_ui(self):
         header = ttk.Frame(self, style="Header.TFrame", padding=(24, 16))
@@ -1686,6 +1692,16 @@ class BatteryApp(tk.Tk):
             width=5, font=("Segoe UI", 10), command=self._on_setting_change,
         ).grid(row=3, column=1, sticky="w", padx=(16, 0))
         ttk.Label(frame, text=T("setting_limit_hint"), style="CardHint.TLabel").grid(row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
+
+        about = ttk.Frame(page, style="Card.TFrame", padding=20)
+        about.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(12, 0))
+        about.columnconfigure(0, weight=1)
+        ttk.Label(about, text=upper_text(T("about_title")), style="CardTitle.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(about, text=f"VoltGuard {APP_VERSION}", style="CardValue.TLabel").grid(row=1, column=0, sticky="w", pady=(8, 2))
+        ttk.Label(about, text=f"{T('about_dev')}: Yusuf Tarlak", style="Card.TLabel").grid(row=2, column=0, sticky="w")
+        github_link = ttk.Label(about, text=GITHUB_URL.replace("https://", ""), style="Link.TLabel", cursor="hand2")
+        github_link.grid(row=3, column=0, sticky="w", pady=(4, 0))
+        github_link.bind("<Button-1>", lambda _event: webbrowser.open(GITHUB_URL))
 
     def _on_setting_change(self):
         try:
